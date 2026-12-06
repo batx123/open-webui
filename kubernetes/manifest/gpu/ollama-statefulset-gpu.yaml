@@ -10,8 +10,15 @@ spec:
   serviceName: "ollama"
   template:
     spec:
+      # 2026-12-06: PINNED to the RTX 6000 Ada 48 GB (vLLM is pinned to the 96 GB Blackwell).
+      # No nvidia.com/gpu request: the GPU comes from the fully-qualified CDI name below
+      # (host spec /var/run/cdi/nvidia.yaml, includes the memory-cap hook). Without a
+      # device-plugin slot the pod needs runtimeClassName: nvidia, or it gets no GPU at all.
+      # Was nvidia.com/gpu: "2" (split across two Adas for 200k ctx; qwen now runs on vLLM).
+      # If the Ada is ever replaced, update the UUID (nvidia-smi -L).
+      runtimeClassName: nvidia
       containers:
       - name: ollama
-        resources:
-          limits:
-            nvidia.com/gpu: "2"
+        env:
+        - name: NVIDIA_VISIBLE_DEVICES
+          value: nvidia.com/gpu=GPU-615d9fb6-2107-f542-2da2-e37a0595253f
